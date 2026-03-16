@@ -1,0 +1,31 @@
+{
+  "name": "alke-pulse",
+  "version": "1.0.0",
+  "description": "Embeddable Bitcoin price ticker and converter web components",
+  "main": "dist/alke-pulse.js",
+  "module": "dist/alke-pulse.esm.js",
+  "unpkg": "dist/alke-pulse.min.js",
+  "jsdelivr": "dist/alke-pulse.min.js",
+  "files": [
+    "dist/",
+    "src/"
+  ],
+  "scripts": {
+    "build": "node esbuild.config.js",
+    "dev": "node esbuild.config.js --watch"
+  },
+  "keywords": [
+    "bitcoin",
+    "btc",
+    "price",
+    "ticker",
+    "converter",
+    "web-component",
+    "widget"
+  ],
+  "author": "Alkedevs",
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.21.0"
+  }
+}

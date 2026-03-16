@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlkePulse — Bitcoin Widgets Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5;
+      color: #1a1a2e;
+      padding: 32px 16px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    .subtitle { color: #6b7280; margin-bottom: 32px; }
+    h2 { font-size: 1.1rem; margin: 24px 0 12px; color: #374151; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: transparent;
+    }
+    .card-label {
+      font-size: 0.75rem;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .dark-bg {
+      background: #0f172a;
+      padding: 16px;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>AlkePulse</h1>
+  <p class="subtitle">Embeddable Bitcoin widgets</p>
+
+  <h2>Price Ticker</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-label">Default (USD)</div>
+      <alke-btc-price></alke-btc-price>
+    </div>
+    <div class="card">
+      <div class="card-label">Multi-currency + Sats</div>
+      <alke-btc-price currencies="USD,EUR,GBP,NGN,GHS" show-sats></alke-btc-price>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card dark-bg">
+      <div class="card-label" style="color:#6b7280">Dark Theme</div>
+      <alke-btc-price theme="dark" currencies="USD,EUR,GBP" show-sats></alke-btc-price>
+    </div>
+    <div class="card">
+      <div class="card-label">Fast Refresh (15s)</div>
+      <alke-btc-price currency="EUR" currencies="EUR,GBP,USD" refresh-interval="15000" show-sats></alke-btc-price>
+    </div>
+  </div>
+
+  <h2>Auto-Init (Vanilla JS)</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-label">.btc-ticker with data attributes</div>
+      <div class="btc-ticker" data-currencies="USD,KES,ZAR" data-show-sats></div>
+    </div>
+  </div>
+
+  <h2>Converter</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-label">Default (BTC → USD)</div>
+      <alke-btc-converter show-sats></alke-btc-converter>
+    </div>
+    <div class="card">
+      <div class="card-label">USD → BTC</div>
+      <alke-btc-converter default-from="USD" default-to="BTC" show-sats currencies="USD,EUR,GBP,NGN,GHS"></alke-btc-converter>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card dark-bg">
+      <div class="card-label" style="color:#6b7280">Dark Converter</div>
+      <alke-btc-converter theme="dark" show-sats></alke-btc-converter>
+    </div>
+    <div class="card">
+      <div class="card-label">Auto-Init Converter</div>
+      <div class="alke-converter" data-default-from="SATS" data-default-to="NGN" data-show-sats data-currencies="USD,NGN,GHS,KES"></div>
+    </div>
+  </div>
+
+  <h2>Combined — Shared Price Engine</h2>
+  <div class="grid">
+    <div class="card">
+      <alke-btc-price currencies="USD,EUR,GBP,NGN" show-sats></alke-btc-price>
+    </div>
+    <div class="card">
+      <alke-btc-converter show-sats currencies="USD,EUR,GBP,NGN"></alke-btc-converter>
+    </div>
+  </div>
+
+  <script defer src="../dist/alke-pulse.js"></script>
+</body>
+</html>
