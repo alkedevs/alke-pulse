@@ -3,111 +3,564 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AlkePulse — Bitcoin Widgets Demo</title>
+  <title>AlkePulse — Embeddable Bitcoin Widgets</title>
+  <meta name="description" content="Free, open-source Bitcoin price ticker and converter web components. Zero dependencies, works on any website.">
   <style>
+    :root {
+      --page-bg: #0a0a0f;
+      --surface: #13131a;
+      --surface-2: #1c1c27;
+      --border: #2a2a3a;
+      --text: #e5e5ef;
+      --text-muted: #8888a0;
+      --accent: #f7931a;
+      --accent-glow: rgba(247, 147, 26, 0.15);
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #f0f2f5;
-      color: #1a1a2e;
-      padding: 32px 16px;
-      max-width: 900px;
+      font-family: var(--font);
+      background: var(--page-bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 80px 24px 48px;
+      max-width: 720px;
       margin: 0 auto;
     }
-    h1 { font-size: 1.5rem; margin-bottom: 4px; }
-    .subtitle { color: #6b7280; margin-bottom: 32px; }
-    h2 { font-size: 1.1rem; margin: 24px 0 12px; color: #374151; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-    .card {
-      background: transparent;
-    }
-    .card-label {
+
+    .hero-badge {
+      display: inline-block;
       font-size: 0.75rem;
-      color: #9ca3af;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-glow);
+      border: 1px solid rgba(247, 147, 26, 0.25);
+      padding: 4px 14px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto 32px;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      text-align: center;
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .hero-stat span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      margin-bottom: 6px;
     }
-    .dark-bg {
+
+    /* Sections */
+    .section {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .section-header h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Widget Grid */
+    .widget-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+    }
+
+    .widget-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .widget-card-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .widget-card--dark {
       background: #0f172a;
-      padding: 16px;
+    }
+
+    /* Code Section */
+    .code-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-tab {
+      padding: 10px 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font);
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .code-tab:hover { color: var(--text); }
+
+    .code-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .code-panel {
+      display: none;
+    }
+
+    .code-panel.active {
+      display: block;
+    }
+
+    pre {
+      padding: 24px;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.65;
+      color: #c9d1d9;
+    }
+
+    pre code {
+      font-family: 'SF Mono', Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+
+    .hl-tag { color: #7ee787; }
+    .hl-attr { color: #79c0ff; }
+    .hl-str { color: #a5d6ff; }
+    .hl-comment { color: #6e7681; }
+
+    /* Attributes Table */
+    .attrs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 700px) {
+      .attrs-grid { grid-template-columns: 1fr; }
+    }
+
+    .attrs-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .attrs-card h3 {
+      font-size: 0.9rem;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .attrs-card h3 code {
+      color: var(--accent);
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 0.85rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 20px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 8px 20px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    td:first-child {
+      color: var(--text);
+      font-family: 'SF Mono', Consolas, monospace;
+      font-size: 0.78rem;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .feature {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .feature-icon {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+    }
+
+    .feature h3 {
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .feature p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      max-width: 960px;
+      margin: 0 auto;
     }
   </style>
 </head>
 <body>
-  <h1>AlkePulse</h1>
-  <p class="subtitle">Embeddable Bitcoin widgets</p>
 
-  <h2>Price Ticker</h2>
-  <div class="grid">
-    <div class="card">
-      <div class="card-label">Default (USD)</div>
-      <alke-btc-price></alke-btc-price>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">Open Source</div>
+    <h1>Bitcoin widgets for <span>any website</span></h1>
+    <p>Drop-in price ticker and converter. Zero dependencies, zero backend. One script tag.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <strong>&lt;21kb</strong>
+        <span>Minified</span>
+      </div>
+      <div class="hero-stat">
+        <strong>~6kb</strong>
+        <span>Gzipped</span>
+      </div>
+      <div class="hero-stat">
+        <strong>0</strong>
+        <span>Dependencies</span>
+      </div>
+      <div class="hero-stat">
+        <strong>3</strong>
+        <span>Price Sources</span>
+      </div>
     </div>
-    <div class="card">
-      <div class="card-label">Multi-currency + Sats</div>
-      <alke-btc-price currencies="USD,EUR,GBP,NGN,GHS" show-sats></alke-btc-price>
-    </div>
-  </div>
+  </section>
 
-  <div class="grid">
-    <div class="card dark-bg">
-      <div class="card-label" style="color:#6b7280">Dark Theme</div>
-      <alke-btc-price theme="dark" currencies="USD,EUR,GBP" show-sats></alke-btc-price>
-    </div>
-    <div class="card">
-      <div class="card-label">Fast Refresh (15s)</div>
-      <alke-btc-price currency="EUR" currencies="EUR,GBP,USD" refresh-interval="15000" show-sats></alke-btc-price>
-    </div>
-  </div>
+  <div class="divider"></div>
 
-  <h2>Auto-Init (Vanilla JS)</h2>
-  <div class="grid">
-    <div class="card">
-      <div class="card-label">.btc-ticker with data attributes</div>
-      <div class="btc-ticker" data-currencies="USD,KES,ZAR" data-show-sats></div>
+  <!-- Live Ticker -->
+  <section class="section">
+    <div class="section-header">
+      <h2>Price Ticker</h2>
+      <p>Real-time BTC price from Binance, Coinbase, and Kraken. Click a currency to switch.</p>
     </div>
-  </div>
+    <div class="widget-grid">
+      <div class="widget-card">
+        <div class="widget-card-label">Currencies</div>
+        <alke-btc-price currencies="USD,NGN,GHS,KES,ZAR"></alke-btc-price>
+      </div>
+      <div class="widget-card widget-card--dark">
+        <div class="widget-card-label">Dark theme</div>
+        <alke-btc-price theme="dark" currencies="USD,NGN,GHS,KES,ZAR"></alke-btc-price>
+      </div>
+    </div>
+  </section>
 
-  <h2>Converter</h2>
-  <div class="grid">
-    <div class="card">
-      <div class="card-label">Default (BTC → USD)</div>
-      <alke-btc-converter show-sats></alke-btc-converter>
+  <!-- Live Converter -->
+  <section class="section">
+    <div class="section-header">
+      <h2>Converter</h2>
+      <p>Convert between BTC, sats, and fiat. Prices update automatically without interrupting your input.</p>
     </div>
-    <div class="card">
-      <div class="card-label">USD → BTC</div>
-      <alke-btc-converter default-from="USD" default-to="BTC" show-sats currencies="USD,EUR,GBP,NGN,GHS"></alke-btc-converter>
+    <div class="widget-grid">
+      <div class="widget-card">
+        <div class="widget-card-label">BTC to Naira</div>
+        <alke-btc-converter default-from="BTC" default-to="NGN" currencies="USD,NGN,GHS,KES,ZAR"></alke-btc-converter>
+      </div>
+      <div class="widget-card">
+        <div class="widget-card-label">Sats to Cedis</div>
+        <alke-btc-converter default-from="SATS" default-to="GHS" currencies="USD,NGN,GHS,KES,ZAR"></alke-btc-converter>
+      </div>
     </div>
-  </div>
+    <div class="widget-grid" style="margin-top: 24px;">
+      <div class="widget-card widget-card--dark">
+        <div class="widget-card-label">BTC to Shillings — dark</div>
+        <alke-btc-converter theme="dark" default-from="BTC" default-to="KES" currencies="USD,NGN,GHS,KES,ZAR"></alke-btc-converter>
+      </div>
+      <div class="widget-card">
+        <div class="widget-card-label">BTC to Rand</div>
+        <alke-btc-converter default-from="BTC" default-to="ZAR" currencies="USD,NGN,GHS,KES,ZAR"></alke-btc-converter>
+      </div>
+    </div>
+  </section>
 
-  <div class="grid">
-    <div class="card dark-bg">
-      <div class="card-label" style="color:#6b7280">Dark Converter</div>
-      <alke-btc-converter theme="dark" show-sats></alke-btc-converter>
-    </div>
-    <div class="card">
-      <div class="card-label">Auto-Init Converter</div>
-      <div class="alke-converter" data-default-from="SATS" data-default-to="NGN" data-show-sats data-currencies="USD,NGN,GHS,KES"></div>
-    </div>
-  </div>
+  <div class="divider"></div>
 
-  <h2>Combined — Shared Price Engine</h2>
-  <div class="grid">
-    <div class="card">
-      <alke-btc-price currencies="USD,EUR,GBP,NGN" show-sats></alke-btc-price>
+  <!-- Installation -->
+  <section class="section code-section">
+    <div class="section-header" style="padding-top: 24px;">
+      <h2>Get Started</h2>
     </div>
-    <div class="card">
-      <alke-btc-converter show-sats currencies="USD,EUR,GBP,NGN"></alke-btc-converter>
+    <div class="code-tabs">
+      <button class="code-tab active" data-tab="cdn">CDN</button>
+      <button class="code-tab" data-tab="npm">npm</button>
+      <button class="code-tab" data-tab="vanilla">Vanilla JS</button>
     </div>
-  </div>
+    <div class="code-panel active" data-panel="cdn">
+<pre><code><span class="hl-comment">&lt;!-- Add the script --&gt;</span>
+<span class="hl-tag">&lt;script</span> <span class="hl-attr">src</span>=<span class="hl-str">"https://cdn.jsdelivr.net/npm/alke-pulse/dist/alke-pulse.min.js"</span><span class="hl-tag">&gt;&lt;/script&gt;</span>
+
+<span class="hl-comment">&lt;!-- Use the widgets --&gt;</span>
+<span class="hl-tag">&lt;alke-btc-price</span> <span class="hl-attr">currencies</span>=<span class="hl-str">"USD,NGN,GHS,KES,ZAR"</span> <span class="hl-attr">show-sats</span><span class="hl-tag">&gt;&lt;/alke-btc-price&gt;</span>
+<span class="hl-tag">&lt;alke-btc-converter</span> <span class="hl-attr">show-sats</span><span class="hl-tag">&gt;&lt;/alke-btc-converter&gt;</span></code></pre>
+    </div>
+    <div class="code-panel" data-panel="npm">
+<pre><code><span class="hl-comment"># Install</span>
+npm install alke-pulse
+
+<span class="hl-comment"># Import (auto-registers both components)</span>
+<span class="hl-tag">import</span> <span class="hl-str">'alke-pulse'</span>;</code></pre>
+    </div>
+    <div class="code-panel" data-panel="vanilla">
+<pre><code><span class="hl-comment">&lt;!-- No custom elements needed — just classes + data attributes --&gt;</span>
+<span class="hl-tag">&lt;script</span> <span class="hl-attr">src</span>=<span class="hl-str">"https://cdn.jsdelivr.net/npm/alke-pulse/dist/alke-pulse.min.js"</span><span class="hl-tag">&gt;&lt;/script&gt;</span>
+
+<span class="hl-tag">&lt;div</span> <span class="hl-attr">class</span>=<span class="hl-str">"btc-ticker"</span>
+     <span class="hl-attr">data-currencies</span>=<span class="hl-str">"USD,NGN,GHS"</span>
+     <span class="hl-attr">data-show-sats</span><span class="hl-tag">&gt;&lt;/div&gt;</span>
+
+<span class="hl-tag">&lt;div</span> <span class="hl-attr">class</span>=<span class="hl-str">"alke-converter"</span>
+     <span class="hl-attr">data-default-from</span>=<span class="hl-str">"NGN"</span>
+     <span class="hl-attr">data-default-to</span>=<span class="hl-str">"BTC"</span><span class="hl-tag">&gt;&lt;/div&gt;</span></code></pre>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Attributes -->
+  <section class="section">
+    <div class="section-header">
+      <h2>Configuration</h2>
+      <p>Customize via HTML attributes. All optional.</p>
+    </div>
+    <div class="attrs-grid">
+      <div class="attrs-card">
+        <h3><code>&lt;alke-btc-price&gt;</code></h3>
+        <table>
+          <tr><th>Attribute</th><th>Default</th></tr>
+          <tr><td>currency</td><td>USD</td></tr>
+          <tr><td>currencies</td><td>USD,EUR,GBP</td></tr>
+          <tr><td>show-sats</td><td>false</td></tr>
+          <tr><td>theme</td><td>light</td></tr>
+          <tr><td>refresh-interval</td><td>60000</td></tr>
+        </table>
+      </div>
+      <div class="attrs-card">
+        <h3><code>&lt;alke-btc-converter&gt;</code></h3>
+        <table>
+          <tr><th>Attribute</th><th>Default</th></tr>
+          <tr><td>default-from</td><td>BTC</td></tr>
+          <tr><td>default-to</td><td>USD</td></tr>
+          <tr><td>currencies</td><td>USD,EUR,GBP</td></tr>
+          <tr><td>show-sats</td><td>false</td></tr>
+          <tr><td>theme</td><td>light</td></tr>
+          <tr><td>refresh-interval</td><td>60000</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Features -->
+  <section class="section">
+    <div class="section-header">
+      <h2>How It Works</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature">
+        <div class="feature-icon">&#9878;</div>
+        <h3>Median Pricing</h3>
+        <p>Aggregates BTC/USD from Binance, Coinbase, and Kraken. Takes the median to filter outliers.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">&#9889;</div>
+        <h3>Shared Engine</h3>
+        <p>Multiple widgets on one page share a single polling loop. One set of API calls, no matter how many widgets.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">&#128274;</div>
+        <h3>Shadow DOM</h3>
+        <p>Styles are fully isolated. Won't break your site, your site won't break the widgets.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">&#127757;</div>
+        <h3>150+ Currencies</h3>
+        <p>Any ISO 4217 code works. NGN, GHS, KES, ZAR, UGX, TZS, EUR — just pass the code.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">&#128164;</div>
+        <h3>Battery Friendly</h3>
+        <p>Pauses polling when the tab is hidden. Resumes instantly when you switch back.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">&#128736;</div>
+        <h3>Themeable</h3>
+        <p>Light and dark themes built in. Override any CSS variable for custom branding.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Supported Currencies -->
+  <section class="section">
+    <div class="section-header">
+      <h2>Currencies</h2>
+      <p>Use any valid ISO 4217 currency code. If the forex API has a rate for it, it works. Defaults shown below, but you can use <code style="color:var(--accent)">UGX</code>, <code style="color:var(--accent)">TZS</code>, <code style="color:var(--accent)">RWF</code>, <code style="color:var(--accent)">ETB</code>, <code style="color:var(--accent)">XOF</code>, <code style="color:var(--accent)">EGP</code>, <code style="color:var(--accent)">MAD</code>, <code style="color:var(--accent)">JPY</code> — any of the 150+ currencies the API supports.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature">
+        <h3>&#x20A6; Nigerian Naira (NGN)</h3>
+        <p>Official CBN rate. Parallel market rates may differ.</p>
+      </div>
+      <div class="feature">
+        <h3>&#x20B5; Ghanaian Cedi (GHS)</h3>
+        <p>Bank of Ghana reference rate.</p>
+      </div>
+      <div class="feature">
+        <h3>KSh Kenyan Shilling (KES)</h3>
+        <p>Central Bank of Kenya rate.</p>
+      </div>
+      <div class="feature">
+        <h3>R South African Rand (ZAR)</h3>
+        <p>South African Reserve Bank rate.</p>
+      </div>
+      <div class="feature">
+        <h3>$ US Dollar (USD)</h3>
+        <p>Base currency for all conversions.</p>
+      </div>
+      <div class="feature">
+        <h3>Any ISO 4217 Code</h3>
+        <p>EUR, GBP, UGX, TZS, RWF, ETB, XOF, XAF, EGP, MAD, JPY, INR, BRL — just pass the code.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>
+      AlkePulse is MIT licensed &middot;
+      <a href="https://github.com/alkedevs/alke-pulse">GitHub</a> &middot;
+      Built by <a href="https://github.com/alkedevs">Alkedevs</a>
+    </p>
+  </footer>
 
   <script defer src="../dist/alke-pulse.js"></script>
+  <script>
+    document.querySelectorAll('.code-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.code-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.add('active');
+      });
+    });
+  </script>
 </body>
 </html>

@@ -3,7 +3,8 @@ import { tickerSheet } from './ticker-styles.js';
 import { renderTickerSkeleton, renderTickerPrice, renderTickerError } from './ticker-ui.js';
 import { priceEngine } from '../price-engine.js';
 import {
-  SUPPORTED_CURRENCIES,
+  DEFAULT_CURRENCIES,
+  isValidCurrency,
   convertBtcToFiat,
   fiatToSats,
   formatPrice,
@@ -11,16 +12,15 @@ import {
 } from '../currency.js';
 
 const DEFAULT_CURRENCY = 'USD';
-const DEFAULT_CURRENCIES = ['USD', 'EUR', 'GBP'];
 const DEFAULT_INTERVAL = 60_000;
 
 function parseCurrencies(attr) {
-  if (!attr) return DEFAULT_CURRENCIES;
+  if (!attr) return [...DEFAULT_CURRENCIES];
   const list = attr
     .split(',')
     .map((s) => s.trim().toUpperCase())
-    .filter((c) => SUPPORTED_CURRENCIES.includes(c));
-  return list.length > 0 ? list : DEFAULT_CURRENCIES;
+    .filter(isValidCurrency);
+  return list.length > 0 ? list : [...DEFAULT_CURRENCIES];
 }
 
 export class BtcPrice extends HTMLElement {
@@ -36,7 +36,7 @@ export class BtcPrice extends HTMLElement {
     this.shadowRoot.appendChild(this._container);
     this._unsubscribe = null;
     this._activeCurrency = DEFAULT_CURRENCY;
-    this._currencies = DEFAULT_CURRENCIES;
+    this._currencies = [...DEFAULT_CURRENCIES];
     this._showSats = false;
     this._interval = DEFAULT_INTERVAL;
     this._lastData = null;
@@ -64,7 +64,7 @@ export class BtcPrice extends HTMLElement {
         const pill = e.target.closest('[data-currency]');
         if (!pill) return;
         const currency = pill.getAttribute('data-currency');
-        if (SUPPORTED_CURRENCIES.includes(currency)) {
+        if (isValidCurrency(currency)) {
           this._activeCurrency = currency;
           this._render();
         }
@@ -167,7 +167,7 @@ export class BtcPrice extends HTMLElement {
   _validateCurrency(val, fallback) {
     if (!val) return fallback;
     const upper = val.toUpperCase();
-    return SUPPORTED_CURRENCIES.includes(upper) ? upper : fallback;
+    return isValidCurrency(upper) ? upper : fallback;
   }
 
   _parseInterval(val) {

@@ -1,19 +1,30 @@
-export const SUPPORTED_CURRENCIES = ['USD', 'EUR', 'GBP', 'GHS', 'NGN', 'KES', 'ZAR'];
-export const ALL_UNITS = ['BTC', 'SATS', ...SUPPORTED_CURRENCIES];
+export const DEFAULT_CURRENCIES = ['USD', 'NGN', 'GHS', 'KES', 'ZAR'];
+
+export function isValidCurrency(code) {
+  return typeof code === 'string' && /^[A-Z]{3}$/.test(code);
+}
+
+export function isValidUnit(code) {
+  return code === 'BTC' || code === 'SATS' || isValidCurrency(code);
+}
 
 // Module-level cached Intl.NumberFormat instances
 const formatterCache = new Map();
 
 function getFormatter(currency) {
   if (formatterCache.has(currency)) return formatterCache.get(currency);
-  const fmt = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-  formatterCache.set(currency, fmt);
-  return fmt;
+  try {
+    const fmt = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    formatterCache.set(currency, fmt);
+    return fmt;
+  } catch {
+    return null;
+  }
 }
 
 export function convertBtcToFiat(btcAmount, currency, btcUsd, forexRates) {
@@ -51,7 +62,9 @@ export function fiatToSats(fiatAmount, currency, btcUsd, forexRates) {
 
 export function formatPrice(amount, currency) {
   if (amount === null || amount === undefined || !Number.isFinite(amount)) return '—';
-  return getFormatter(currency).format(amount);
+  const fmt = getFormatter(currency);
+  if (fmt) return fmt.format(amount);
+  return `${amount.toFixed(2)} ${currency}`;
 }
 
 export function formatBtc(amount) {

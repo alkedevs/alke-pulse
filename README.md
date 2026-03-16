@@ -43,7 +43,7 @@ Displays the current Bitcoin price with a currency selector.
 | Attribute | Default | Description |
 |-----------|---------|-------------|
 | `currency` | `USD` | Active currency on load |
-| `currencies` | `USD,EUR,GBP` | Comma-separated currency pills |
+| `currencies` | `USD,NGN,GHS,KES,ZAR` | Comma-separated currency pills |
 | `show-sats` | — | Show sats-per-fiat-unit below price |
 | `theme` | `light` | `light` or `dark` |
 | `refresh-interval` | `60000` | Poll interval in ms (min 10000) |
@@ -65,7 +65,7 @@ Convert between BTC, sats, and fiat currencies.
 |-----------|---------|-------------|
 | `default-from` | `BTC` | Initial "from" unit |
 | `default-to` | `USD` | Initial "to" unit |
-| `currencies` | `USD,EUR,GBP` | Available fiat currencies |
+| `currencies` | `USD,NGN,GHS,KES,ZAR` | Available fiat currencies |
 | `show-sats` | — | Show sats equivalent below result |
 | `theme` | `light` | `light` or `dark` |
 | `refresh-interval` | `60000` | Poll interval in ms (min 10000) |
@@ -83,7 +83,11 @@ Units: `BTC`, `SATS`, and any supported currency code.
 
 ## Supported Currencies
 
-USD, EUR, GBP, GHS, NGN, KES, ZAR
+Any valid [ISO 4217](https://en.wikipedia.org/wiki/ISO_4217) currency code works — if the forex API has a rate for it, the widget displays it. That's 150+ currencies including:
+
+**Defaults:** USD, NGN, GHS, KES, ZAR
+
+**Also works:** EUR, GBP, UGX, TZS, RWF, ETB, XOF, XAF, EGP, MAD, JPY, INR, BRL, and any other 3-letter code the API supports.
 
 ## Theming
 

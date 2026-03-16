@@ -1,6 +1,8 @@
 const FOREX_MEMORY_TTL = 6 * 60 * 60 * 1000;
 const FOREX_STORAGE_TTL = 24 * 60 * 60 * 1000;
 const FOREX_STORAGE_KEY = 'alke-pulse-forex';
+const BTC_STORAGE_TTL = 2 * 60 * 60 * 1000;
+const BTC_STORAGE_KEY = 'alke-pulse-btc';
 const DEFAULT_INTERVAL = 60_000;
 const MAX_BACKOFF = 300_000;
 const FETCH_TIMEOUT = 3000;
@@ -119,6 +121,27 @@ function writeForexToStorage(rates) {
   } catch {}
 }
 
+function readBtcFromStorage() {
+  try {
+    const raw = localStorage.getItem(BTC_STORAGE_KEY);
+    if (!raw) return null;
+    const { price, timestamp } = JSON.parse(raw);
+    if (Date.now() - timestamp > BTC_STORAGE_TTL) {
+      localStorage.removeItem(BTC_STORAGE_KEY);
+      return null;
+    }
+    return validatePrice(price) ? price : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeBtcToStorage(price) {
+  try {
+    localStorage.setItem(BTC_STORAGE_KEY, JSON.stringify({ price, timestamp: Date.now() }));
+  } catch {}
+}
+
 function normalizeRates(obj) {
   if (!obj) return null;
   const rates = {};
@@ -152,7 +175,7 @@ class PriceEngine {
   constructor() {
     this._subscribers = new Map();
     this._nextId = 0;
-    this._btcUsd = null;
+    this._btcUsd = readBtcFromStorage();
     this._sourceCount = 0;
     this._forexRates = null;
     this._forexCacheTime = 0;
@@ -211,6 +234,7 @@ class PriceEngine {
 
     if (btcUsd !== null) {
       this._btcUsd = btcUsd;
+      writeBtcToStorage(btcUsd);
       this._consecutiveFailures = 0;
       this._backoffInterval = 0;
     } else {
